@@ -59,7 +59,7 @@ func AESGCMDecrypt(key, ciphertext []byte) (string, error) {
 
 // MaskPhone 手机号脱敏 (138****6288)
 func MaskPhone(phone string) string {
-	if len(phone) < 7 {
+	if len(phone) < 11 {
 		return phone
 	}
 	return phone[:3] + "****" + phone[len(phone)-4:]

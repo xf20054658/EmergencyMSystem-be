@@ -39,6 +39,24 @@ func (h *HelpRequestHandler) Create(c *gin.Context) {
 	id := uuid.New().String()
 	requestNo := fmt.Sprintf("HR%s-%s", time.Now().Format("20060102"), uuid.New().String()[:4])
 
+	if req.Content == "" {
+		req.Content = req.Title
+		if req.Description != "" {
+			if req.Content != "" {
+				req.Content += "\n" + req.Description
+			} else {
+				req.Content = req.Description
+			}
+		}
+	}
+	if req.Content == "" {
+		response.BadRequest(c, "content or title is required")
+		return
+	}
+	if req.AreaCode == "" {
+		req.AreaCode = "450000"
+	}
+
 	// 路由决策
 	route := "p2p"
 	if req.Urgency == "critical" {

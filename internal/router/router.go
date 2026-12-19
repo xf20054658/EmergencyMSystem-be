@@ -59,6 +59,8 @@ func Setup(cfg *config.Config, engine *service.MatchEngine, wsHub *websocket.Hub
 	authorized := v1.Group("")
 	authorized.Use(middleware.AuthRequired(cfg.JWT))
 
+	authorized.GET("/auth/profile", authH.GetProfile)
+
 	// 用户
 	authorized.GET("/user/profile", authH.GetProfile)
 	authorized.PUT("/user/location", authH.UpdateLocation)
@@ -110,6 +112,8 @@ func Setup(cfg *config.Config, engine *service.MatchEngine, wsHub *websocket.Hub
 	{
 		sos.POST("/trigger", sosH.Trigger)
 		sos.PUT("/:id/confirm", sosH.Confirm)
+		sos.POST("/:id/confirm", sosH.Confirm)
+		sos.POST("/:id/cancel", sosH.Cancel)
 	}
 
 	// 通知模块
@@ -127,13 +131,25 @@ func Setup(cfg *config.Config, engine *service.MatchEngine, wsHub *websocket.Hub
 	command := authorized.Group("")
 	{
 		command.GET("/dashboard/kpi", dashboardH.GetKPI)
+		command.GET("/dashboard/stats", dashboardH.GetKPI)
 		command.GET("/dashboard/urgency-distribution", dashboardH.GetUrgencyDistribution)
 		command.GET("/dashboard/match-stats", dashboardH.GetMatchStats)
 		command.GET("/shelters", dashboardH.GetShelters)
+		command.GET("/dashboard/shelters", dashboardH.GetShelters)
 		command.GET("/resources", dashboardH.GetResources)
+		command.GET("/dashboard/resources", dashboardH.GetResources)
 		command.GET("/rescue-teams", dashboardH.GetRescueTeams)
+		command.GET("/dashboard/rescue-teams", dashboardH.GetRescueTeams)
 		command.GET("/escalations", dashboardH.GetEscalations)
+		command.GET("/dashboard/escalations", dashboardH.GetEscalations)
 	}
+
+	// 兼容旧版前端路径
+	authorized.GET("/volunteers", volunteerH.List)
+	authorized.GET("/volunteers/:id", volunteerH.Get)
+	authorized.PUT("/volunteers/:id", volunteerH.Update)
+	authorized.POST("/volunteers/register", volunteerH.Register)
+	authorized.POST("/volunteers/location", matchH.GPSReport)
 
 	// 健康检查
 	r.GET("/health", func(c *gin.Context) {

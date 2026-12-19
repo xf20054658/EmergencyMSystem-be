@@ -6,6 +6,8 @@ import (
 
 	"emergency-msystem-backend/config"
 
+	"github.com/golang-jwt/jwt/v5"
+
 	"github.com/stretchr/testify/assert"
 )
 
@@ -129,11 +131,11 @@ func TestClaims_RoleBasedAccess(t *testing.T) {
 		claims := Claims{
 			UserID: "u_anon",
 			Role:   "user",
-			RegisteredClaims: RegisteredClaims{
+			RegisteredClaims: jwt.RegisteredClaims{
 				Issuer:    "emergency-msystem",
 				Subject:   "u_anon",
-				IssuedAt:  NewNumericDate(now),
-				ExpiresAt: NewNumericDate(now.Add(cfg.AccessTokenExpire)),
+				IssuedAt:  jwt.NewNumericDate(now),
+				ExpiresAt: jwt.NewNumericDate(now.Add(cfg.AccessTokenExpire)),
 			},
 		}
 		assert.Equal(t, "user", claims.Role)

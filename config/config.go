@@ -34,6 +34,7 @@ type DBConfig struct {
 	User            string
 	Password        string
 	DBName          string
+	Schema          string
 	SSLMode         string
 	MaxOpenConns    int
 	MaxIdleConns    int
@@ -42,9 +43,14 @@ type DBConfig struct {
 }
 
 func (c DBConfig) DSN() string {
+	schema := c.Schema
+	if schema == "" {
+		schema = "emergency_app"
+	}
 	return "postgres://" + c.User + ":" + c.Password +
 		"@" + c.Host + ":" + c.Port +
-		"/" + c.DBName + "?sslmode=" + c.SSLMode
+		"/" + c.DBName + "?sslmode=" + c.SSLMode +
+		"&search_path=" + schema + ",public"
 }
 
 type RedisConfig struct {
@@ -112,6 +118,7 @@ func Load() *Config {
 			User:            getEnv("DB_USER", "postgres"),
 			Password:        getEnv("DB_PASSWORD", ""),
 			DBName:          getEnv("DB_NAME", "emergency_msystem"),
+			Schema:          getEnv("DB_SCHEMA", "emergency_app"),
 			SSLMode:         getEnv("DB_SSLMODE", "disable"),
 			MaxOpenConns:    mustAtoi(getEnv("DB_MAX_OPEN_CONNS", "50")),
 			MaxIdleConns:    mustAtoi(getEnv("DB_MAX_IDLE_CONNS", "10")),

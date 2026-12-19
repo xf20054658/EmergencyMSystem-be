@@ -135,3 +135,23 @@ func (h *SOSHandler) Confirm(c *gin.Context) {
 		response.BadRequest(c, "invalid status")
 	}
 }
+
+// Cancel 取消 SOS
+func (h *SOSHandler) Cancel(c *gin.Context) {
+	req := dto.SOSConfirmRequest{Status: "cancelled"}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		req = dto.SOSConfirmRequest{Status: "cancelled"}
+	}
+
+	id := c.Param("id")
+	_, err := database.Pool.Exec(c, `
+		UPDATE sos_triggers SET status = $1, cancel_time = NOW(), false_alarm = FALSE
+		WHERE id = $2 AND status = 'triggered'
+	`, req.Status, id)
+	if err != nil {
+		response.InternalError(c, "cancel failed")
+		return
+	}
+
+	response.Success(c, dto.SOSResponse{ID: id, Status: req.Status})
+}

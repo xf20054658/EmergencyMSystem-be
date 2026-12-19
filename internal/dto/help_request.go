@@ -5,11 +5,13 @@ package dto
 // CreateHelpRequest 创建求助
 type CreateHelpRequest struct {
 	DisasterEventID  *string  `json:"disaster_event_id"`
-	AreaCode         string   `json:"area_code" binding:"required"`
+	AreaCode         string   `json:"area_code,omitempty"`
 	Address          string   `json:"address" binding:"required"`
 	Lat              *float64 `json:"lat"`
 	Lng              *float64 `json:"lng"`
-	Content          string   `json:"content" binding:"required"`
+	Content          string   `json:"content,omitempty"`
+	Title            string   `json:"title,omitempty"`
+	Description      string   `json:"description,omitempty"`
 	Urgency          string   `json:"urgency" binding:"required,oneof=critical high medium low"`
 	PeopleCount      int      `json:"people_count"`
 	WaterLevel       *string  `json:"water_level,omitempty"`
